@@ -1,18 +1,27 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>stash-filemonitor</Name>
-  <Repository>stash-filemonitor:local</Repository>
-  <Registry/>
+  <Repository>stephondoestech/stash-filemonitor:latest</Repository>
+  <Registry>https://hub.docker.com/r/stephondoestech/stash-filemonitor</Registry>
   <Network>host</Network>
   <MyIP/>
   <Shell>sh</Shell>
   <Privileged>false</Privileged>
-  <Support>https://github.com/David-Maisonave/Axter-Stash</Support>
-  <Project>https://github.com/David-Maisonave/Axter-Stash</Project>
-  <Overview>Runs the upstream Stash FileMonitor plugin in a Python sidecar container. This template/image is only an Unraid-friendly wrapper; it is not the FileMonitor plugin itself. The FileMonitor plugin is created and maintained upstream at https://github.com/David-Maisonave/Axter-Stash.</Overview>
-  <Category>MediaApp:Tools:</Category>
+  <Support>https://github.com/stephondoestech/stash-filemonitor-docker/issues</Support>
+  <Project>https://github.com/stephondoestech/stash-filemonitor-docker</Project>
+  <Overview>Runs the Stash FileMonitor plugin as its own always-on container, so Stash scans new, renamed, and deleted media files as soon as they change instead of waiting for a scheduled library scan.
+
+This is only a wrapper. It does not include or change FileMonitor. FileMonitor is created and maintained by David Maisonave (https://github.com/David-Maisonave/Axter-Stash). Report plugin bugs upstream and wrapper or template bugs to this project.
+
+Before you install:
+ 1. Install Stash and make sure it is running.
+ 2. In Stash, go to Settings, Plugins, and install FileMonitor from the CommunityScripts source.
+ 3. Map the Media Path below to the SAME container path that your Stash container uses for its library (for example /data). FileMonitor reads the library paths from Stash, so the paths must match.
+
+Upstream FileMonitor stops when it detects Docker. Set Allow Docker Runtime to true to run it here, then test it: add, rename, and delete a file in your library and check the container log. Full setup guide: https://github.com/stephondoestech/stash-filemonitor-docker#readme</Overview>
+  <Category>MediaApp:Video Tools:Utilities</Category>
   <WebUI/>
-  <TemplateURL/>
+  <TemplateURL>https://raw.githubusercontent.com/stephondoestech/stash-filemonitor-docker/main/unraid-template.xml</TemplateURL>
   <Icon>https://raw.githubusercontent.com/stashapp/stash/develop/ui/v2.5/src/assets/favicon.png</Icon>
   <ExtraParams/>
   <PostArgs/>
@@ -20,12 +29,12 @@
   <DateInstalled/>
   <DonateText/>
   <DonateLink/>
-  <Requires>Build the local image first with: docker build -t stash-filemonitor:local /mnt/user/appdata/stash-filemonitor-docker</Requires>
-  <Config Name="FileMonitor Plugin Directory" Target="/filemonitor" Default="/mnt/user/appdata/stash/plugins/community/filemonitor" Mode="rw" Description="Existing Stash FileMonitor plugin directory. FileMonitor writes filemonitor.log in this directory, so it must be writable." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/stash/plugins/community/filemonitor</Config>
-  <Config Name="Media Path" Target="/data" Default="/mnt/user/Media" Mode="ro" Description="Media path to watch. The container target should match the path Stash uses in library settings." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/Media</Config>
-  <Config Name="Stash URL" Target="STASH_URL" Default="https://stash.lan.stephondoestech.com:443" Mode="" Description="Base URL for Stash with an explicit port. Do not include /graphql." Type="Variable" Display="always" Required="true" Mask="false">https://stash.lan.stephondoestech.com:443</Config>
-  <Config Name="Stash API Key" Target="STASH_API_KEY" Default="" Mode="" Description="Stash API key, required when Stash auth is enabled." Type="Variable" Display="always" Required="false" Mask="true"></Config>
-  <Config Name="Docker Mapping Config" Target="FILEMONITOR_DOCKER_CONFIG" Default="" Mode="" Description="Optional path to a mounted docker-compose.yml or mapping file for FileMonitor --docker path translation." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Requires>Stash, with the FileMonitor plugin installed from Settings, Plugins (CommunityScripts source).</Requires>
+  <Config Name="FileMonitor Plugin Directory" Target="/filemonitor" Default="/mnt/user/appdata/stash/plugins/community/filemonitor" Mode="rw" Description="The FileMonitor plugin folder that Stash installed. It must contain filemonitor.py. FileMonitor writes filemonitor.log here, so it must be writable." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/stash/plugins/community/filemonitor</Config>
+  <Config Name="Media Path" Target="/data" Default="/mnt/user/Media" Mode="ro" Description="The media share to watch. Set the container path to the same path your Stash container uses in its library settings (for example /data). Use /mnt/user paths, not /mnt/diskX." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/Media</Config>
+  <Config Name="Stash URL" Target="STASH_URL" Default="http://127.0.0.1:9999" Mode="" Description="Base URL of Stash, without /graphql. This container uses host networking, so 127.0.0.1 works when Stash publishes port 9999 on the server. If you leave out the port, the wrapper adds 80 or 443." Type="Variable" Display="always" Required="true" Mask="false">http://127.0.0.1:9999</Config>
+  <Config Name="Stash API Key" Target="STASH_API_KEY" Default="" Mode="" Description="Stash API key from Settings, Security. Required if Stash has a username and password set." Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="Allow Docker Runtime" Target="FILEMONITOR_ALLOW_DOCKER" Default="false" Mode="" Description="Upstream FileMonitor stops when it detects Docker. Set this to true to run it in this container, then confirm that file events show in the log." Type="Variable" Display="always" Required="false" Mask="false">false</Config>
+  <Config Name="Docker Mapping Config" Target="FILEMONITOR_DOCKER_CONFIG" Default="" Mode="" Description="Optional. Path inside this container to a docker-compose.yml that FileMonitor uses to translate paths (--docker). Mount the file with an extra Path. Leave this empty when the Media Path already matches Stash." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
   <Config Name="Trace Mode" Target="FILEMONITOR_TRACE" Default="false" Mode="" Description="Set to true to pass --trace to FileMonitor for debug logging." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
-  <Config Name="Allow Docker Runtime" Target="FILEMONITOR_ALLOW_DOCKER" Default="false" Mode="" Description="Set to true to bypass FileMonitor's upstream Docker guard. Use only after confirming file events reach this container on your Unraid media mount." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
 </Container>

@@ -3,7 +3,7 @@ include .env
 export
 endif
 
-IMAGE ?= stash-filemonitor:local
+IMAGE ?= stephondoestech/stash-filemonitor:latest
 CONTAINER ?= stash-filemonitor
 STASH_URL ?=
 STASH_API_KEY ?=

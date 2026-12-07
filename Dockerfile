@@ -4,7 +4,7 @@ ARG FILEMONITOR_REQUIREMENTS_URL=https://raw.githubusercontent.com/stashapp/Comm
 
 LABEL org.opencontainers.image.title="Stash FileMonitor Docker Wrapper" \
       org.opencontainers.image.description="Unraid-friendly Docker wrapper for the upstream Stash FileMonitor plugin. This image is not the FileMonitor plugin itself." \
-      org.opencontainers.image.source="https://github.com/David-Maisonave/Axter-Stash" \
+      org.opencontainers.image.source="https://github.com/stephondoestech/stash-filemonitor-docker" \
       org.opencontainers.image.licenses="MIT"
 
 ENV PYTHONUNBUFFERED=1 \
