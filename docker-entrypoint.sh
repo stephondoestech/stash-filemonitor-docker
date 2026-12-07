@@ -8,7 +8,7 @@ if [ ! -f "${FILEMONITOR_DIR}/filemonitor.py" ]; then
 fi
 
 if [ -z "${STASH_URL:-}" ]; then
-  echo "STASH_URL is required. Example: STASH_URL=https://stash.lan.stephondoestech.com" >&2
+  echo "STASH_URL is required. Example: STASH_URL=http://127.0.0.1:9999" >&2
   exit 1
 fi
 
